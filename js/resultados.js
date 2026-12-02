@@ -95,7 +95,7 @@ function renderizarRanking(datos) {
   const lista = crearElemento('ol', { clase: 'ranking-cat' });
   datos.ranking.forEach((item, indice) => {
     const fila = crearElemento('li', { clase: 'ranking-cat__item' + (item.propuestaId === datos.ganadora.ganadoraId ? ' ranking-cat__item--ganadora' : '') });
-    const detalle = pluralizar(item.puntos, 'punto', 'puntos') + ' · ' + pluralizar(item.votantes, 'voto', 'votos') + (item.autor ? ' · ' + item.autor : '');
+    const detalle = formatearConteo(item.puntos, 'punto', 'puntos') + ' · ' + formatearConteo(item.votantes, 'voto', 'votos') + (item.autor ? ' · ' + item.autor : '');
     const barra = crearElemento('div', { clase: 'barra-cat', atributos: { role: 'presentation' } }, [
       crearElemento('span', { clase: 'barra-cat__relleno' })
     ]);
@@ -106,12 +106,110 @@ function renderizarRanking(datos) {
       crearElemento('span', { texto: detalle }),
       barra
     ]));
+    const acciones = crearElemento('div', { clase: 'ranking-cat__acciones' });
+    if (esAdminSesion() && Array.isArray(item.votos)) {
+      const detalles = crearElemento('button', {
+        clase: 'boton boton--secundario boton--chico',
+        atributos: { type: 'button', 'aria-label': 'Ver quién votó por ' + item.titulo }
+      }, [crearIcono('ojo'), crearElemento('span', { texto: 'Detalles' })]);
+      detalles.addEventListener('click', () => abrirDetalleVotos(item, datos.categoria));
+      acciones.appendChild(detalles);
+    }
     if (puedeDesempatar && datos.ganadora.empatadas.indexOf(item.propuestaId) !== -1) {
       const boton = crearElemento('button', { clase: 'boton boton--chico', texto: 'Elegir como ganadora', atributos: { type: 'button' } });
       boton.addEventListener('click', () => elegirGanadora(item.propuestaId));
-      fila.appendChild(boton);
+      acciones.appendChild(boton);
+    }
+    if (acciones.childNodes.length > 0) {
+      fila.appendChild(acciones);
     }
     lista.appendChild(fila);
   });
   return lista;
+}
+
+let detalleVotosAbierto = null;
+
+function abrirDetalleVotos(item, categoria) {
+  if (detalleVotosAbierto) {
+    return;
+  }
+  const modal = crearModal('modal--detalle', 'titulo-detalle-votos');
+  detalleVotosAbierto = { modal };
+  modal.addEventListener('close', () => {
+    detalleVotosAbierto = null;
+  });
+  modal.appendChild(construirDetalleVotos(item, categoria));
+  abrirModal(modal);
+  const cerrar = modal.querySelector('.detalle__icono-boton');
+  if (cerrar) {
+    cerrar.focus();
+  }
+}
+
+function construirDetalleVotos(item, categoria) {
+  const vista = configuracionVista(categoria.id);
+  const cerrar = crearBotonIcono('cerrar', 'Cerrar');
+  cerrar.addEventListener('click', () => detalleVotosAbierto.modal.close());
+  const resumen = crearElemento('ul', { clase: 'detalle__meta' }, [
+    crearFilaMeta('tendencia', formatearConteo(item.puntos, 'punto', 'puntos') + ' · ' + formatearConteo(item.votantes, 'voto', 'votos'))
+  ]);
+  const cabecera = crearElemento('header', { clase: 'votos-detalle__cabecera' }, [
+    crearElemento('div', { clase: 'detalle__barra' }, [
+      crearElemento('p', { clase: 'detalle__categoria' }, [
+        crearIcono(vista.icono),
+        crearElemento('span', { texto: categoria.nombre })
+      ]),
+      crearElemento('div', { clase: 'detalle__herramientas' }, [cerrar])
+    ]),
+    crearElemento('h2', { clase: 'detalle__titulo', texto: item.titulo, atributos: { id: 'titulo-detalle-votos' } }),
+    resumen
+  ]);
+  const cuerpo = crearElemento('div', { clase: 'votos-detalle__cuerpo' }, [
+    crearElemento('h3', { clase: 'votos-detalle__subtitulo', texto: 'Propuesta por' }),
+    construirAutorVotos(item),
+    crearElemento('h3', { clase: 'votos-detalle__subtitulo', texto: 'Votaron por esta propuesta (' + item.votos.length + ')' }),
+    construirListaVotantes(item.votos)
+  ]);
+  return crearElemento('div', { clase: 'votos-detalle' }, [cabecera, cuerpo]);
+}
+
+function construirAutorVotos(item) {
+  const tarjeta = crearElemento('div', { clase: 'votos-detalle__autor' }, [
+    crearInsigniaIniciales(item.autor),
+    crearElemento('div', { clase: 'votos-detalle__texto' }, [
+      crearElemento('strong', { texto: item.autor || 'Persona desconocida' })
+    ])
+  ]);
+  if (item.anonima) {
+    tarjeta.appendChild(crearChip('chip--suave', 'ojo-oculto', 'Anónima para el equipo', 'Solo los administradores ven quién la propuso.'));
+  }
+  return tarjeta;
+}
+
+function construirListaVotantes(votos) {
+  if (votos.length === 0) {
+    return crearElemento('p', { clase: 'votos-detalle__vacio', texto: 'Aún nadie ha votado por esta propuesta.' });
+  }
+  const lista = crearElemento('ul', { clase: 'votos-detalle__lista' });
+  votos.forEach((voto) => lista.appendChild(construirFilaVotante(voto)));
+  return lista;
+}
+
+function construirFilaVotante(voto) {
+  const nivel = NIVELES.find((item) => item.valor === voto.nivel);
+  const fila = crearElemento('li', { clase: 'votos-detalle__fila' }, [
+    crearInsigniaIniciales(voto.nombre),
+    crearElemento('div', { clase: 'votos-detalle__texto' }, [
+      crearElemento('strong', { texto: voto.nombre || 'Persona desconocida' }),
+      crearElemento('time', {
+        texto: fechaRelativa(voto.fecha),
+        atributos: { datetime: voto.fecha, title: fechaCompleta(voto.fecha) }
+      })
+    ])
+  ]);
+  if (nivel) {
+    fila.appendChild(crearChip('chip--nivel ' + nivel.tono, 'estrella', nivel.nombre, formatearConteo(nivel.valor, 'punto', 'puntos')));
+  }
+  return fila;
 }

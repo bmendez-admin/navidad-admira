@@ -236,7 +236,7 @@ function actualizarListaUsuarios() {
   }
   contenedor.appendChild(crearElemento('p', {
     clase: 'lista-resumen',
-    texto: 'Mostrando ' + usuarios.length + ' de ' + pluralizar(estadoUsuarios.usuarios.length, 'persona', 'personas')
+    texto: 'Mostrando ' + usuarios.length + ' de ' + formatearConteo(estadoUsuarios.usuarios.length, 'persona', 'personas')
   }));
   contenedor.appendChild(renderizarTablaUsuarios(usuarios));
 }
@@ -284,7 +284,7 @@ function crearParticipacionUsuario(usuario) {
   return crearElemento('div', { clase: 'participacion' }, [
     crearElemento('span', { clase: 'participacion__texto', texto: 'Votó en ' + usuario.categoriasVotadas + ' de ' + total }),
     barra,
-    crearElemento('span', { clase: 'participacion__nota', texto: pluralizar(usuario.propuestas, 'propuesta', 'propuestas') })
+    crearElemento('span', { clase: 'participacion__nota', texto: formatearConteo(usuario.propuestas, 'propuesta', 'propuestas') })
   ]);
 }
 
@@ -384,8 +384,8 @@ function construirDetalleUsuario(usuario) {
     crearElemento('h3', { clase: 'persona__subtitulo', texto: 'Participación' }),
     crearElemento('p', {
       clase: 'persona__resumen',
-      texto: 'Votó en ' + usuario.categoriasVotadas + ' de ' + pluralizar(estadoUsuarios.totalCategorias, 'categoría', 'categorías')
-        + ' · ' + pluralizar(usuario.propuestas, 'propuesta', 'propuestas')
+      texto: 'Votó en ' + usuario.categoriasVotadas + ' de ' + formatearConteo(estadoUsuarios.totalCategorias, 'categoría', 'categorías')
+        + ' · ' + formatearConteo(usuario.propuestas, 'propuesta', 'propuestas')
     })
   ]);
   usuario.participacion.forEach((item) => cuerpo.appendChild(construirParticipacionCategoriaUsuario(item)));
@@ -522,7 +522,7 @@ async function copiarPendientesUsuarios() {
   const texto = 'Pendientes de votar (' + pendientes.length + '):\n' + pendientes.map((usuario) => '• ' + usuario.nombre).join('\n');
   try {
     await navigator.clipboard.writeText(texto);
-    mostrarAviso('Lista copiada: ' + pluralizar(pendientes.length, 'persona', 'personas') + '.');
+    mostrarAviso('Lista copiada: ' + formatearConteo(pendientes.length, 'persona', 'personas') + '.');
   } catch (_) {
     mostrarAviso('No se pudo copiar la lista.', true);
   }

@@ -130,7 +130,7 @@ function construirFormulario(estado, modal) {
       crearElemento('h2', { clase: 'modal__titulo', texto: 'Nueva propuesta', atributos: { id: 'titulo-propuesta' } }),
       crearElemento('p', {
         clase: 'modal__subtitulo',
-        texto: categoria.nombre + ' · te ' + (restantes === 1 ? 'queda ' : 'quedan ') + pluralizar(restantes, 'propuesta', 'propuestas')
+        texto: categoria.nombre + ' · te ' + (restantes === 1 ? 'queda ' : 'quedan ') + formatearConteo(restantes, 'propuesta', 'propuestas')
       })
     ])
   ]));

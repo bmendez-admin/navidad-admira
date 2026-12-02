@@ -352,7 +352,7 @@ function renderizarCasillaVoto(nivel) {
   casilla.appendChild(crearElemento('p', { clase: 'voto-casilla__nivel' }, [
     crearIcono('estrella'),
     crearElemento('span', { texto: nivel.nombre }),
-    crearElemento('span', { clase: 'voto-casilla__puntos', texto: pluralizar(nivel.valor, 'punto', 'puntos') })
+    crearElemento('span', { clase: 'voto-casilla__puntos', texto: formatearConteo(nivel.valor, 'punto', 'puntos') })
   ]));
   if (!propuesta) {
     casilla.appendChild(crearElemento('p', { clase: 'voto-casilla__vacio', texto: 'Elige una propuesta de la lista' }));
@@ -496,7 +496,7 @@ function actualizarLista() {
   const visibles = filtradas.slice(inicio, inicio + PROPUESTAS_POR_PAGINA);
   region.appendChild(crearElemento('p', {
     clase: 'lista-resumen',
-    texto: 'Mostrando ' + (inicio + 1) + '–' + (inicio + visibles.length) + ' de ' + pluralizar(filtradas.length, 'propuesta', 'propuestas')
+    texto: 'Mostrando ' + (inicio + 1) + '–' + (inicio + visibles.length) + ' de ' + formatearConteo(filtradas.length, 'propuesta', 'propuestas')
   }));
   const lista = crearElemento('ul', { clase: 'lista-prop' });
   visibles.forEach((propuesta) => lista.appendChild(renderizarFila(propuesta)));
@@ -569,9 +569,9 @@ function renderizarFila(propuesta) {
     datos.appendChild(crearChip('chip--nivel ' + insignia.tono, 'estrella', 'Tu voto: ' + insignia.nombre));
   }
   if (propuesta.votos !== null && propuesta.votos !== undefined) {
-    datos.appendChild(crearChip('', 'tendencia', pluralizar(propuesta.votos, 'voto', 'votos'), pluralizar(propuesta.puntos, 'punto', 'puntos') + ' en total'));
+    datos.appendChild(crearChip('', 'tendencia', formatearConteo(propuesta.votos, 'voto', 'votos'), formatearConteo(propuesta.puntos, 'punto', 'puntos') + ' en total'));
   }
-  datos.appendChild(crearChip('', 'mensaje', pluralizar(propuesta.comentarios || 0, 'comentario', 'comentarios')));
+  datos.appendChild(crearChip('', 'mensaje', formatearConteo(propuesta.comentarios || 0, 'comentario', 'comentarios')));
   fila.appendChild(datos);
   fila.appendChild(renderizarAccionesFila(propuesta));
   return fila;

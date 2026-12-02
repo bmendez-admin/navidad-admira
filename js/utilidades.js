@@ -37,7 +37,7 @@ function fechaCompleta(iso) {
   return new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeStyle: 'short' }).format(fecha);
 }
 
-function pluralizar(cantidad, singular, plural) {
+function formatearConteo(cantidad, singular, plural) {
   return cantidad + ' ' + (cantidad === 1 ? singular : plural);
 }
 
